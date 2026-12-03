@@ -25,3 +25,18 @@ def test_nearest_e12_boundary_and_tie():
     assert abs(nearest_e12(110) - 100.0) < 1e-9
 
 
+# Author: Clarissa Esquivel
+def test_validate_netlist_and_errors():
+    # Normal case: valid grounded circuit returns an empty list
+    valid_rows = [
+        {"name": "V1", "type": "V", "node_pos": 1, "node_neg": 0, "value": 5.0},
+        {"name": "R1", "type": "R", "node_pos": 1, "node_neg": 0, "value": 1000.0},
+    ]
+    assert validate_netlist(valid_rows) == []
+
+    # Error cases: invalid inputs raise ValueError in Part B helpers
+    with pytest.raises(ValueError):
+        color_code_to_ohms("pink-black-red-gold")
+
+    with pytest.raises(ValueError):
+        nearest_e12(0)
