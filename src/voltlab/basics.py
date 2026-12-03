@@ -1,5 +1,5 @@
 """Parts B — helper functions, loops and decision making."""
-
+import math
 
 DIGITS = {"black": 0, "brown": 1, "red": 2, "orange": 3, "yellow": 4,
           "green": 5, "blue": 6, "violet": 7, "grey": 8, "white": 9}
@@ -65,8 +65,8 @@ def nearest_e12(value):
     ------
     ValueError
         If `value` is less than or equal to 0.
-    """
-   
+    """ 
+          
     if value <= 0:
         raise ValueError("Resistor value must be positive")
 
@@ -101,7 +101,7 @@ def validate_netlist(rows):
         List of error descriptions (empty list if the netlist is valid).
     """
    
-    error = []
+    errors = []
     seen = set()
     has_ground = False
 
