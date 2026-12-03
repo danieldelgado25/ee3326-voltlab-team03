@@ -16,3 +16,12 @@ def test_color_code_to_ohms_normal_and_edge():
     assert tol_3 == 20.0
 
 
+# Author: Clarissa Esquivel
+def test_nearest_e12_boundary_and_tie():
+    # Edge case 1: boundary crossing a decade (95 is closer to 100 than 82)
+    assert abs(nearest_e12(95) - 100.0) < 1e-9
+
+    # Edge case 2: exact midpoint tie between 100 and 120 must pick the smaller value (100)
+    assert abs(nearest_e12(110) - 100.0) < 1e-9
+
+
