@@ -50,3 +50,32 @@ def nearest_e12(value):
 
 
 
+# 3rd function: validate_netlist(rows)
+def validate_netlist(rows):
+    """Return a list of human-readable problems found in a netlist (empty list = OK)."""
+    error = []
+    seen = set()
+    has_ground = False
+
+    for row in rows:
+        name = row["name"]
+        if name in seen:
+            errors.append(f"{name}: duplicates component name")
+        seen.add(name)
+
+        if row["type"] not in ("R", "V", "I"):
+            errors.append(f"{name}: unknown component type {row['type']!r}")
+
+        if row["node_pos"] == row["node_neg"]:
+            errors.append(f"{name}: both terminals on the same node")
+
+        if row["type"] == "R" and row["value"] <= 0:
+            errors.append(f"{name}: resistor value must be positive")
+
+        if row["node_pos"] == 0 or row["node_neg"] == 0:
+            has_ground = True
+
+    if not has_ground:
+        errors.append("no ground (node 0) in circuit")
+
+    return errors
