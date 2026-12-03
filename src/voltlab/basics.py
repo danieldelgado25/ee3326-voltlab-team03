@@ -31,3 +31,22 @@ def color_code_to_ohms(bands):
 
 
 
+# 2nd function: nearest_e12(value)
+def nearest_e12(value):
+    """Return the closest E12 standard resistor value."""
+    if value <= 0:
+        raise ValueError("Resistor value must be positive")
+
+    decade = math.floor(math.log10(value))
+    best = None
+
+    for d in (decade - 1, decade, decade + 1):
+        for base in E12:
+            candidate = base * (10 ** d)
+            if best is None or abs(candidate - value) < abs(best - value):
+                best = candidate
+
+    return round(best, 9)
+
+
+
