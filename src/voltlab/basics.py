@@ -9,7 +9,23 @@ E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2]
 
 # 1st function: color_code_to_ohms
 def color_code_to_ohms(bands):
-    """Decode a 3- or 4-band resistor colour code into (ohms, tolerance_pct)."""
+    """Decode a 3- or 4-band resistor colour code into (ohms, tolerance_pct).
+    
+    Parameters
+    ----------
+    bands : str
+          Hyphen-separated color names (e.g., "Yellow-Violet-Red-Gold").
+          Case-insensitive and ignore leading/trailing whitespace around bands
+    Returns
+    -------
+    tuple[float, float]
+          A tuple of (ohms, tolerance_pct), where tolerance_pct defaults to 20.0 for 3-band resistors.
+    Raises
+    ------
+    ValueError
+          If the band count is not 3 or 4, of if any color name is invalid.
+    """
+   
     colors = [c.strip().lower() for c in bands.split("-")]
 
     if len(colors) not in (3, 4):
@@ -33,7 +49,24 @@ def color_code_to_ohms(bands):
 
 # 2nd function: nearest_e12(value)
 def nearest_e12(value):
-    """Return the closest E12 standard resistor value."""
+    """Return the closest E12 standard resistor value.
+    Searches the decade containing `value` as well as its two neighboring
+    decades. Breaks ties by choosing the smaller standard value.
+
+    Parameters
+    ----------
+    value : float
+        Target resistance in ohms (must be strictly positive).
+    Returns
+    -------
+    float
+        The nearest E12 standard value in ohms, rounded to 9 decimal places.
+    Raises
+    ------
+    ValueError
+        If `value` is less than or equal to 0.
+    """
+   
     if value <= 0:
         raise ValueError("Resistor value must be positive")
 
@@ -52,7 +85,22 @@ def nearest_e12(value):
 
 # 3rd function: validate_netlist(rows)
 def validate_netlist(rows):
-    """Return a list of human-readable problems found in a netlist (empty list = OK)."""
+    """Return a list of human-readable problems found in a netlist (empty list = OK).
+    Checks each component for duplicate names, valid types ('R', 'V', 'I'),
+    distinct terminal nodes, positive resistance values, and verifies that
+    at least one component connects to ground (node 0).
+    
+    Parameters
+    ----------
+    rows : list[dict]
+        List of component dictionaries containing keys 'name', 'type',
+        'node_pos', 'node_neg', and 'value'.
+    Returns
+    -------
+    list[str]
+        List of error descriptions (empty list if the netlist is valid).
+    """
+   
     error = []
     seen = set()
     has_ground = False
