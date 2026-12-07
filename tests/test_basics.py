@@ -40,3 +40,67 @@ def test_validate_netlist_and_errors():
 
     with pytest.raises(ValueError):
         nearest_e12(0)
+
+
+import pytest   
+
+
+# Author: Chase Fontenot
+def test_parse_si_value_normal_cases():
+    """Prefixes, units and spaces are all handled (normal case)."""
+    assert parse_si_value("4.7k") == pytest.approx(4700)
+    assert parse_si_value("2mA") == pytest.approx(0.002)
+    assert parse_si_value("10 uF") == pytest.approx(1e-5)
+    assert parse_si_value("1M") == pytest.approx(1e6)      # capital M = mega
+    assert parse_si_value("1m") == pytest.approx(1e-3)     # small m = milli
+    assert parse_si_value(5) == 5.0                        # numbers pass through
+
+
+# Author: Chase Fontenot
+def test_parse_si_value_rejects_invalid_text():
+    """Text that is not a number raises ValueError (error case)."""
+    for bad in ["abc", "", "k", "4.7x"]:
+        with pytest.raises(ValueError):
+            parse_si_value(bad)
+
+
+# Author: Chase Fontenot
+def test_series_and_parallel_resistance():
+    """Normal, edge and error cases for series/parallel combinations."""
+    assert series_resistance([100, 220, 330]) == pytest.approx(650)
+    assert parallel_resistance([100, 100]) == pytest.approx(50)
+    assert parallel_resistance([470]) == pytest.approx(470)   # edge: one resistor
+    with pytest.raises(ValueError):
+        series_resistance([])                                  # error: empty list
+    with pytest.raises(ValueError):
+        parallel_resistance([100, 0])                          # error: zero ohms
+
+
+# Author: Chase Fontenot
+def test_voltage_divider_and_power():
+    """Divider formula and power from each pair of quantities."""
+    assert voltage_divider(12, 10_000, 4_700) == pytest.approx(12 * 4.7 / 14.7)
+    assert voltage_divider(5, 1, 1) == pytest.approx(2.5)
+    assert power_w(voltage=5, current=0.1) == pytest.approx(0.5)
+    assert power_w(voltage=10, resistance=100) == pytest.approx(1.0)
+    assert power_w(current=0.02, resistance=1000) == pytest.approx(0.4)
+    assert power_w(voltage=0, current=5) == 0               # edge: 0 V is valid
+    with pytest.raises(ValueError):
+        power_w(voltage=3)                                    # error: only one value
+
+
+# Run the four tests and report the result
+_pytest_a = [test_parse_si_value_normal_cases, test_parse_si_value_rejects_invalid_text,
+             test_series_and_parallel_resistance, test_voltage_divider_and_power]
+_passed = 0
+for _t in _pytest_a:
+    try:
+        _t()
+        print(f"PASSED  {_t.__name__}")
+        _passed += 1
+    except AssertionError as e:
+        print(f"FAILED  {_t.__name__}  -> {e}")
+    except Exception as e:
+        print(f"ERROR   {_t.__name__}  -> {type(e).__name__}: {e}")
+print(f"{_passed}/{len(_pytest_a)} pytest tests passed")
+
