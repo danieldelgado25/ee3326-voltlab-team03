@@ -1,5 +1,66 @@
-"""Parts B — helper functions, loops and decision making."""
+"""Parts A and B — helper functions, loops and decision making."""
 import math
+
+# ---------------- Part A ----------------
+SI_PREFIXES = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3,
+               "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9}
+UNITS = ("ohm", "Ω", "V", "A", "F")
+
+
+def parse_si_value(text):
+    """Convert a number or a string such as '4.7k' or '2mA' to a float in base SI units."""
+    # Plain numbers (but not bools) are returned directly as floats
+    if isinstance(text, (int, float)) and not isinstance(text, bool):
+        return float(text)
+    s = str(text).replace(" ", "")
+    # Remove ONE trailing unit, if present (and something is left in front of it)
+    for unit in UNITS:
+        if s.endswith(unit) and len(s) > len(unit):
+            s = s[:-len(unit)]
+            break
+    # Last character may be an SI prefix
+    multiplier = 1.0
+    if s and s[-1] in SI_PREFIXES:
+        multiplier = SI_PREFIXES[s[-1]]
+        s = s[:-1]
+    try:
+        return float(s) * multiplier
+    except ValueError:
+        raise ValueError(f"cannot parse value {text!r}")
+
+
+def series_resistance(resistances):
+    """Return the equivalent resistance of resistors in series."""
+    if len(resistances) == 0 or any(r <= 0 for r in resistances):
+        raise ValueError("need at least one resistor and all values must be > 0")
+    return float(sum(resistances))
+
+
+def parallel_resistance(resistances):
+    """Return the equivalent resistance of resistors in parallel."""
+    if len(resistances) == 0 or any(r <= 0 for r in resistances):
+        raise ValueError("need at least one resistor and all values must be > 0")
+    return 1.0 / sum(1.0 / r for r in resistances)
+
+
+def voltage_divider(v_in, r_top, r_bottom):
+    """Return the output voltage across r_bottom."""
+    return v_in * r_bottom / (r_top + r_bottom)
+
+
+def power_w(voltage=None, current=None, resistance=None):
+    """Return the power in watts from any two of voltage, current and resistance."""
+    if voltage is not None and current is not None:
+        return voltage * current
+    elif voltage is not None and resistance is not None:
+        return voltage ** 2 / resistance
+    elif current is not None and resistance is not None:
+        return current ** 2 * resistance
+    else:
+        raise ValueError("provide at least two of voltage, current and resistance")
+
+
+# ---------------- Part B ----------------
 
 DIGITS = {"black": 0, "brown": 1, "red": 2, "orange": 3, "yellow": 4,
           "green": 5, "blue": 6, "violet": 7, "grey": 8, "white": 9}
