@@ -9,10 +9,10 @@ VoltLab reads circuit netlists, cleans them with Pandas, and solves resistive DC
 | Name | Role | GitHub |
 |------|------|--------|
 | Daniel Delgado | Project Manager / Integration Lead | @danieldelgado25 |
-| | Data Engineer | |
-| | Numerical Methods Lead | |
-| | Software Architect (OOP Lead) | |
-| | Quality & Documentation Lead | |
+| Chase Fontenot | Data Engineer | @chasefontenot |
+| Guiyu Chen | Numerical Methods Lead | @Ihavetotry |
+| Grant Hambric | Software Architect (OOP Lead) | @GrantHambricTxSt |
+| Clarissa Esquivel | Quality & Documentation Lead | @clarissaesquivel56-droid |
 
 ## Install
 
