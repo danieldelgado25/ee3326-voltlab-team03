@@ -1,6 +1,6 @@
 """Team tests for voltlab.basics."""
 import pytest
-from voltlab.basics import color_code_to_ohms, nearest_e12, validate_netlist
+from voltlab.basics import color_code_to_ohms, nearest_e12, validate_netlist, parse_si_value, series_resistance, parallel_resistance, voltage_divider, power_w
 
 
 # Author: Clarissa Esquivel
@@ -42,7 +42,7 @@ def test_validate_netlist_and_errors():
         nearest_e12(0)
 
 
-import pytest   
+
 
 
 # Author: Chase Fontenot
@@ -88,19 +88,4 @@ def test_voltage_divider_and_power():
     with pytest.raises(ValueError):
         power_w(voltage=3)                                    # error: only one value
 
-
-# Run the four tests and report the result
-_pytest_a = [test_parse_si_value_normal_cases, test_parse_si_value_rejects_invalid_text,
-             test_series_and_parallel_resistance, test_voltage_divider_and_power]
-_passed = 0
-for _t in _pytest_a:
-    try:
-        _t()
-        print(f"PASSED  {_t.__name__}")
-        _passed += 1
-    except AssertionError as e:
-        print(f"FAILED  {_t.__name__}  -> {e}")
-    except Exception as e:
-        print(f"ERROR   {_t.__name__}  -> {type(e).__name__}: {e}")
-print(f"{_passed}/{len(_pytest_a)} pytest tests passed")
 
