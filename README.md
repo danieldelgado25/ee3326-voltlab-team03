@@ -1,8 +1,17 @@
 # VoltLab — Object-Oriented DC Circuit Simulator
 
-EE 3326 Final Group Project · Group 3
+EE 3326 Final Group Project · Team 03
 
 VoltLab reads circuit netlists, cleans them with Pandas, and solves resistive DC circuits with Modified Nodal Analysis using NumPy.
+
+## Features
+
+- **Unit-aware parsing:** turns values like `4.7k`, `2mA` and `12 V` into numbers (`basics.py`, Part A)
+- **Resistor tools:** decodes color bands, rounds to the nearest E12 value and validates netlists with plain Python loops (`basics.py`, Part B)
+- **Numerical core:** stamps each component into the MNA matrix and solves it with `np.linalg.solve`; also models RC step response and Monte Carlo tolerance (`numerics.py`, Part C)
+- **Data pipeline:** cleans messy netlists (case, whitespace, comment rows, duplicates, invalid values, missing tolerances), decodes the resistor inventory and summarizes yield (`data_pipeline.py`, Part D)
+- **Object-oriented model:** `Resistor`, `VoltageSource` and `CurrentSource` inherit from `Component`; a `Circuit` holds them and reports node voltages, branch currents and power (`models.py`, Part E)
+- **Command-line interface:** list circuits, show node voltages and branch reports, with bad input handled (`cli.py`, Part F)
 
 ## Team
 
@@ -22,9 +31,13 @@ pip install -r requirements.txt
 
 ## Run
 
+First run the notebook (`notebooks/EE3326_Final_Project_P2_VoltLab.ipynb`) once, which generates `data/netlists.csv`. Then, from the repository root:
+
 ```bash
 PYTHONPATH=src python -m voltlab.cli
 ```
+
+On Windows PowerShell, set the path first: `$env:PYTHONPATH="src"`, then run `python -m voltlab.cli`.
 
 ## Test
 
@@ -64,7 +77,17 @@ tests/test_numerics.py::test_monte_carlo_divider PASSED                  [100%]
 
 ## Results
 
-_To be added._
+**Data cleaning:** the raw dataset has 5 circuits in 29 netlist rows. Cleaning leaves 26 valid rows: one comment row, one duplicate (C3 R4) and one invalid value (C5 RX = `abc`) are removed.
+
+**Circuit C1 (12 V divider, 10 kΩ and 4.7 kΩ):** the solver gives V(2) = 3.837 V, matching the hand calculation. Power balances: V1 delivers 9.80 mW, and R1 (6.66 mW) plus R2 (3.13 mW) absorb the same amount.
+
+**Monte Carlo tolerance:** with 5% resistors, 20,000 simulated C1 dividers spread from about 3.58 V to 4.10 V, and only 50.3% fall within ±2% of nominal.
+
+![Monte Carlo histogram of C1 divider output voltages](docs/images/monte_carlo.png)
+
+**RC step response:** a 1 kΩ, 1 µF circuit driven by 5 V reaches 63.2% of the source (3.16 V) after one time constant, τ = RC = 1 ms.
+
+![RC step response curve](docs/images/rc_step_response.png)
 
 ## Video
 
